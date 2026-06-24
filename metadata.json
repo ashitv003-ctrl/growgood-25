@@ -1,0 +1,9 @@
+{
+  "name": "GrowGood",
+  "description": "A personalized learning, lesson library, and interactive sports/games arena app for children aged 3-10 with standard and premium lesson categories, parent dashboard, avatar studio, progress tracking, and subscription plans.",
+  "requestFramePermissions": [
+    "camera",
+    "microphone"
+  ],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

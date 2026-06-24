@@ -1,0 +1,216 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // Global Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Helper functions
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isVerified() {
+      return isSignedIn();
+    }
+
+    function isAdmin() {
+      return isSignedIn() && 'email' in request.auth.token && request.auth.token.email == 'ashitv003@gmail.com';
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    // Validation helper for UserProfile (with safe optional field checking)
+    function isValidUserProfile(data) {
+      return data.name is string && data.name.size() > 0 && data.name.size() <= 100
+        && (!('email' in data) || (data.email is string && data.email.size() <= 150))
+        && data.points is number && data.points >= 0
+        && data.level is number && data.level >= 1
+        && data.isPremium is bool
+        && (!('subscription' in data) || data.subscription == null || data.subscription is map)
+        && (!('age' in data) || (data.age is number && data.age >= 1 && data.age <= 20))
+        && (!('learningSpeed' in data) || (data.learningSpeed == 'standard' || data.learningSpeed == 'focused' || data.learningSpeed == 'speedy'))
+        && (!('favoriteTopics' in data) || data.favoriteTopics is list)
+        && (!('interests' in data) || data.interests is list)
+        && (!('avatar' in data) || data.avatar is map)
+        && (!('favorites' in data) || data.favorites is list)
+        && (!('completedLessons' in data) || data.completedLessons is map)
+        && (!('continueWatching' in data) || data.continueWatching is list)
+        && (!('videoProgress' in data) || data.videoProgress is map)
+        && (!('totalVideoWatchTime' in data) || data.totalVideoWatchTime is number)
+        && (!('unlockedAccessories' in data) || data.unlockedAccessories is list)
+        && (!('badges' in data) || data.badges is list)
+        && (!('claimedMissions' in data) || data.claimedMissions is list)
+        && (!('parentSettings' in data) || data.parentSettings is map)
+        && (!('preferences' in data) || data.preferences is map)
+        && (!('streakDays' in data) || data.streakDays is number)
+        && (!('lastActiveDate' in data) || data.lastActiveDate is string)
+        && (!('isAdmin' in data) || data.isAdmin is bool);
+    }
+
+    // Collection rules for Users
+    match /users/{userId} {
+      allow read: if isOwner(userId) || isAdmin();
+      
+      allow create: if isOwner(userId)
+        && isValidId(userId)
+        && (!('isAdmin' in request.resource.data) || request.resource.data.isAdmin == false || (request.resource.data.isAdmin == true && 'email' in request.auth.token && request.auth.token.email == 'ashitv003@gmail.com'))
+        && isValidUserProfile(request.resource.data)
+        && request.resource.data.createdAt is string
+        && request.resource.data.updatedAt is string;
+
+      allow update: if (isOwner(userId) && (
+        (!('isAdmin' in request.resource.data) || request.resource.data.isAdmin == false || (request.resource.data.isAdmin == true && 'email' in request.auth.token && request.auth.token.email == 'ashitv003@gmail.com')) &&
+        (!('createdAt' in request.resource.data) || !('createdAt' in resource.data) || request.resource.data.createdAt == resource.data.createdAt) &&
+        (!('updatedAt' in request.resource.data) || request.resource.data.updatedAt is string) &&
+        isValidUserProfile(request.resource.data)
+      )) || isAdmin();
+
+      allow delete: if isAdmin();
+
+      // Subcollection for AI Tutor history (Relational Sync)
+      match /tutorMessages/{messageId} {
+        allow read: if isOwner(userId);
+        allow write: if isOwner(userId) && exists(/databases/$(database)/documents/users/$(userId));
+      }
+
+      // Children subcollection under user (Relational Sync)
+      match /children/{childId} {
+        allow read: if isOwner(userId) || isAdmin();
+        allow write: if isOwner(userId) && exists(/databases/$(database)/documents/users/$(userId));
+
+        // Individual child's Avatars library
+        match /avatars/{avatarId} {
+          allow read: if isOwner(userId) || isAdmin();
+          allow write: if isOwner(userId) && exists(/databases/$(database)/documents/users/$(userId)/children/$(childId));
+        }
+
+        // Individual child's photo collection
+        match /childPhotos/{photoId} {
+          allow read: if isOwner(userId) || isAdmin();
+          allow write: if isOwner(userId) && exists(/databases/$(database)/documents/users/$(userId)/children/$(childId));
+        }
+
+        // Individual child's personalized video generations history
+        match /videoGenerations/{genId} {
+          allow read: if isOwner(userId) || isAdmin();
+          allow write: if isOwner(userId) && exists(/databases/$(database)/documents/users/$(userId)/children/$(childId));
+        }
+      }
+
+      // Family billing subscriptions records list
+      match /subscriptions/{subId} {
+        allow read: if isOwner(userId) || isAdmin();
+        allow write: if isOwner(userId) && exists(/databases/$(database)/documents/users/$(userId));
+      }
+
+      // Payments subcollection under user
+      match /payments/{paymentId} {
+        allow read: if isOwner(userId) || isAdmin();
+        allow write: if isOwner(userId) && exists(/databases/$(database)/documents/users/$(userId));
+      }
+
+      // Entitlements subcollection under user
+      match /entitlements/{entId} {
+        allow read: if isOwner(userId) || isAdmin();
+        allow write: if isOwner(userId) && exists(/databases/$(database)/documents/users/$(userId));
+      }
+
+      // Parental activity oversight audits logs feed
+      match /activityLogs/{logId} {
+        allow read: if isOwner(userId) || isAdmin();
+        allow write: if isOwner(userId) && exists(/databases/$(database)/documents/users/$(userId));
+      }
+
+      // Shipping Addresses
+      match /addresses/{addressId} {
+        allow read, write: if isOwner(userId) || isAdmin();
+      }
+
+      // User Shopping Cart
+      match /carts/{cartId} {
+        allow read, write: if isOwner(userId) || isAdmin();
+      }
+    }
+
+    // Root-level Collection rules for childPhotos
+    match /childPhotos/{photoId} {
+      allow read, write: if isSignedIn();
+    }
+
+    // Collection rules for lessons catalog (Globally searchable, controlled edits)
+    match /lessons/{lessonId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Collection rules for uploaded physical videos (Globally searchable, admins can publish)
+    match /videos/{videoId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Collection rules for learning_content CMS
+    match /learning_content/{contentId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Collection rules for E-Commerce Marketplace
+    match /products/{productId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /orders/{orderId} {
+      allow read, write: if true;
+    }
+
+    match /cart/{cartId} {
+      allow read, write: if isSignedIn();
+    }
+
+    match /wishlist/{wishlistId} {
+      allow read, write: if isSignedIn();
+    }
+
+    match /categories/{categoryId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /suppliers/{supplierId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /payments/{paymentId} {
+      allow read, write: if isSignedIn();
+    }
+
+    match /refunds/{refundId} {
+      allow read, write: if isSignedIn();
+    }
+
+    match /coupons/{couponId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /shipping_addresses/{addressId} {
+      allow read, write: if isSignedIn();
+    }
+
+    match /transactions/{transactionId} {
+      allow read, write: if true;
+    }
+  }
+}

@@ -1,0 +1,100 @@
+@import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@300..700&family=Plus+Jakarta+Sans:ital,wght@0,200..800;1,200..800&family=Quicksand:wght@300..700&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Quicksand", "Plus Jakarta Sans", sans-serif;
+  --font-fredoka: "Fredoka", sans-serif;
+  --font-display: "Fredoka", sans-serif;
+}
+
+/* Custom living application elements and premium style overwrites */
+@layer base {
+  body {
+    font-family: var(--font-sans);
+    overflow-x: hidden;
+  }
+}
+
+/* Animated sky environments */
+.sky-morning {
+  background: linear-gradient(180deg, #BAE6FD 0%, #E0F2FE 50%, #F0FDFA 100%);
+}
+.sky-afternoon {
+  background: linear-gradient(180deg, #7DD3FC 0%, #BAE6FD 40%, #FEF08A 100%);
+}
+.sky-evening {
+  background: linear-gradient(180deg, #FDBA74 0%, #F472B6 50%, #EEF2F6 100%);
+}
+.sky-night {
+  background: linear-gradient(180deg, #EEF2F6 0%, #E0E7FF 60%, #FAF5FF 100%);
+}
+
+/* Float animations */
+@keyframes floatUpAndDown {
+  0%, 100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-15px) rotate(2deg);
+  }
+}
+
+@keyframes swaySide {
+  0%, 100% {
+    transform: translateX(0) rotate(-1deg);
+  }
+  50% {
+    transform: translateX(8px) rotate(2deg);
+  }
+}
+
+@keyframes spinCloud {
+  0% { transform: scale(1) translate(0, 0); }
+  50% { transform: scale(1.05) translate(4px, -2px); }
+  100% { transform: scale(1) translate(0, 0); }
+}
+
+.animate-float-cloud {
+  animation: floatUpAndDown 7s ease-in-out infinite;
+}
+
+.animate-sway {
+  animation: swaySide 6s ease-in-out infinite;
+}
+
+.animate-cloud-slow {
+  animation: spinCloud 14s ease-in-out infinite;
+}
+
+/* Floating interactive background sparkles */
+@keyframes sparklyTwinkle {
+  0%, 100% { opacity: 0.3; transform: scale(0.8) rotate(0deg); }
+  50% { opacity: 1; transform: scale(1.2) rotate(180deg); }
+}
+
+.animate-sparkle-glow {
+  animation: sparklyTwinkle 3s ease-in-out infinite;
+}
+
+/* Premium Card hover effects */
+.hover-card-premium {
+  transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.hover-card-premium:hover {
+  transform: translateY(-8px) scale(1.02);
+  box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+}
+
+/* High contrast and legible glow shadows */
+.shadow-premium-teal {
+  box-shadow: 0 10px 15px -3px rgba(20, 184, 166, 0.2), 0 4px 6px -4px rgba(20, 184, 166, 0.1);
+}
+.shadow-premium-purple {
+  box-shadow: 0 10px 15px -3px rgba(168, 85, 247, 0.25), 0 4px 6px -4px rgba(168, 85, 247, 0.15);
+}
+.shadow-premium-amber {
+  box-shadow: 0 10px 15px -3px rgba(245, 158, 11, 0.25), 0 4px 6px -4px rgba(245, 158, 11, 0.15);
+}
+.shadow-premium-rose {
+  box-shadow: 0 10px 15px -3px rgba(244, 63, 94, 0.25), 0 4px 6px -4px rgba(244, 63, 94, 0.15);
+}

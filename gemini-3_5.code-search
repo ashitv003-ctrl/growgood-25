@@ -1,0 +1,17 @@
+# Query: gemini-3.5
+# ContextLines: 1
+
+3 results - 1 file
+
+server.ts:
+   97      const response = await generateContentWithRetry(ai, {
+   98:       model: "6z-flash",
+   99        contents: prompt,
+
+  357      const response = await generateContentWithRetry(ai, {
+  358:       model: "gemini-3.5-flash",
+  359        contents: {
+
+  545      const response = await generateContentWithRetry(ai, {
+  546:       model: "gemini-3.5-flash",
+  547        contents: geminiContents,
